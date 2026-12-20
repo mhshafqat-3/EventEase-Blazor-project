@@ -1,0 +1,15 @@
+<article class="card">
+    <span class="pill">@Event.Location</span>
+    <h2><a href="@($"/events/{Event.Id}")">@Event.Title</a></h2>
+    <p>@Event.Description</p>
+    <dl><dt>Date</dt><dd>@Event.Date.ToString("dd MMM yyyy")</dd><dt>Seats left</dt><dd>@Math.Max(0, Event.Capacity - RegisteredCount)</dd></dl>
+    <label for="interest-@Event.Id">Your interest level</label>
+    <input id="interest-@Event.Id" type="range" min="1" max="5" @bind="interest" @bind:event="oninput" />
+    <span aria-live="polite">@interest / 5</span>
+    <a class="button" href="@($"/events/{Event.Id}")">Event details</a>
+</article>
+@code {
+    [Parameter, EditorRequired] public EventInfo Event { get; set; } = default!;
+    [Parameter] public int RegisteredCount { get; set; }
+    private int interest = 3;
+}
