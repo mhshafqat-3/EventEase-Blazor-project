@@ -1,0 +1,16 @@
+@page "/"
+@inject EventStore Store
+<PageTitle>Browse Events | EventEase</PageTitle>
+<section class="intro"><span class="eyebrow">WELCOME TO EVENTEASE</span><h1>Find your next great event.</h1><p>Explore workshops and meetups, register, and track your attendance.</p>
+<label for="event-search">Search events</label><input id="event-search" placeholder="Search by name or location" @bind="query" @bind:event="oninput" /></section>
+<section aria-label="Event listings" class="grid">
+@foreach (var item in FilteredEvents)
+{ <EventCard @key="item.Id" Event="item" RegisteredCount="Store.RegisteredCount(item.Id)" /> }
+</section>
+@if (!FilteredEvents.Any()) { <p role="status">No matching events found.</p> }
+@code {
+    private string query = "";
+    private IEnumerable<EventInfo> FilteredEvents => Store.Events.Where(e =>
+        e.Title.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+        e.Location.Contains(query, StringComparison.OrdinalIgnoreCase));
+}

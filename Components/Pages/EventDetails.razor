@@ -1,0 +1,19 @@
+@page "/events/{EventId:int}"
+@inject EventStore Store
+@inject NavigationManager Navigation
+<PageTitle>Event Details | EventEase</PageTitle>
+@if (item is null)
+{ <h1>Event not found</h1><p>Please choose an event from the <a href="/">event list</a>.</p> }
+else
+{
+  <div class="panel"><a href="/">← All events</a><h1>@item.Title</h1><p>@item.Description</p>
+  <dl><dt>Date</dt><dd>@item.Date.ToString("dddd, dd MMMM yyyy")</dd><dt>Location</dt><dd>@item.Location</dd><dt>Available places</dt><dd>@Math.Max(0,item.Capacity - Store.RegisteredCount(item.Id))</dd></dl>
+  @if(Store.RegisteredCount(item.Id) >= item.Capacity) { <p class="notice">This event has reached capacity.</p> }
+  else { <a class="button" href="@($"/register/{item.Id}")">Register for this event</a> }
+  </div>
+}
+@code {
+    [Parameter] public int EventId { get; set; }
+    private EventInfo? item;
+    protected override void OnParametersSet() => item = Store.Find(EventId);
+}

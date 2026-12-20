@@ -1,0 +1,43 @@
+@page "/register/{EventId:int}"
+@inject EventStore Store
+@inject SessionState Session
+@inject NavigationManager Navigation
+<PageTitle>Registration | EventEase</PageTitle>
+@if (item is null)
+{ <h1>Event not found</h1><a href="/">Return to events</a> }
+else
+{
+<div class="panel"><h1>Register for @item.Title</h1><p>@item.Date.ToString("dd MMM yyyy") · @item.Location</p>
+@if (done) { <p class="success" role="status">You are registered. <a href="/attendance">View attendance</a>.</p> }
+else
+{
+<EditForm Model="form" OnValidSubmit="Submit" FormName="eventRegistration">
+  <DataAnnotationsValidator /><ValidationSummary />
+  <label for="reg-name">Full name</label><InputText id="reg-name" @bind-Value="form.Name" /><ValidationMessage For="() => form.Name" />
+  <label for="reg-email">Email</label><InputText id="reg-email" type="email" @bind-Value="form.Email" /><ValidationMessage For="() => form.Email" />
+  <button class="button" type="submit">Complete registration</button>
+</EditForm>
+@if (!string.IsNullOrEmpty(error)) { <p class="error" role="alert">@error</p> }
+}
+</div>
+}
+@code {
+    [Parameter] public int EventId { get; set; }
+    private EventInfo? item;
+    private Registration form = new();
+    private string error = "";
+    private bool done;
+    protected override void OnParametersSet() { item = Store.Find(EventId); form = new(); error = ""; done = false; }
+    private void Submit()
+    {
+        if (Store.Register(EventId, form, out var result))
+        {
+            var saved = Store.Registrations.Last();
+            Session.DisplayName = saved.Name;
+            Session.Email = saved.Email;
+            Session.MyRegistrations.Add(saved.Id);
+            done = true;
+        }
+        else error = result;
+    }
+}
