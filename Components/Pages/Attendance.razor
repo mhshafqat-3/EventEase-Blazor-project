@@ -1,0 +1,23 @@
+@page "/attendance"
+@inject EventStore Store
+@inject SessionState Session
+<PageTitle>Attendance Tracker | EventEase</PageTitle>
+<h1>My attendance</h1><p>Current demo session: <strong>@Session.DisplayName</strong>. This is session-only data, not a secure login.</p>
+@if (!MyRegistrations.Any()) { <p class="panel">No registrations in this session. <a href="/">Browse events</a>.</p> }
+else
+{
+  <div class="panel"><p>Registered: @MyRegistrations.Count() · Attended: @MyRegistrations.Count(r => r.Attended)</p>
+  @foreach (var registration in MyRegistrations)
+  {
+    <div class="attendance-row" @key="registration.Id">
+      <div><strong>@(Store.Find(registration.EventId)?.Title ?? "Unknown event")</strong><div>@registration.Email</div></div>
+      <label><input type="checkbox" checked="@registration.Attended" @onchange="e => ChangeAttendance(registration.Id, e.Value is bool value && value)" /> Attended</label>
+    </div>
+  }
+  </div>
+}
+@code {
+    private IEnumerable<Registration> MyRegistrations => Store.Registrations.Where(r => Session.MyRegistrations.Contains(r.Id) &&
+        string.Equals(r.Email, Session.Email, StringComparison.OrdinalIgnoreCase));
+    private void ChangeAttendance(Guid id, bool done) => Store.SetAttendance(id, done, Session.Email);
+}
